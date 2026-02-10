@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import Fuse from 'fuse.js';
 import debounce from 'lodash.debounce';
+import { Search } from 'lucide-react';
 import { useBookmarkStore } from '../../store/useBookmarkStore';
 import { Kbd } from '../shared/Kbd';
 import { Bookmark } from '../../types';
@@ -78,13 +79,16 @@ export const SearchInput = ({ onClose, onSearchResultsChange }: SearchInputProps
   return (
     <div className="mb-4">
       <div className="relative">
+        <div className="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500">
+          <Search className="h-5 w-5" />
+        </div>
         <input
           ref={inputRef}
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="搜索书签..."
-          className="w-full px-4 py-3 text-lg border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+          className="w-full bg-[#18181b] border border-zinc-800 text-zinc-100 placeholder:text-zinc-500 rounded-lg pl-12 pr-20 py-3 text-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent focus:ring-offset-2 focus:ring-offset-[#09090b] transition-all duration-200"
         />
         <div className="absolute right-3 top-1/2 -translate-y-1/2 flex gap-2">
           <Kbd>Esc</Kbd>

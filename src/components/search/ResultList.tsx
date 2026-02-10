@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Bookmark, ExternalLink } from 'lucide-react';
 import { useBookmarkStore } from '../../store/useBookmarkStore';
-import { Bookmark } from '../../types';
+import { Bookmark as BookmarkType } from '../../types';
 
 interface ResultListProps {
   onClose: () => void;
-  searchResults: Bookmark[];
+  searchResults: BookmarkType[];
 }
 
 export const ResultList = ({ onClose, searchResults }: ResultListProps) => {
@@ -45,8 +47,9 @@ export const ResultList = ({ onClose, searchResults }: ResultListProps) => {
 
   if (searchResults.length === 0) {
     return (
-      <div className="text-center py-8 text-gray-500">
-        <p>暂无书签</p>
+      <div className="flex flex-col items-center justify-center py-16 text-zinc-500">
+        <Bookmark className="h-16 w-16 mb-4 opacity-50" />
+        <p className="text-lg font-medium">暂无书签</p>
         <p className="text-sm mt-2">使用 + 按钮添加新书签</p>
       </div>
     );
@@ -54,40 +57,67 @@ export const ResultList = ({ onClose, searchResults }: ResultListProps) => {
 
   return (
     <div className="max-h-96 overflow-y-auto">
-      <ul className="space-y-2">
-        {searchResults.map((bookmark, index) => (
-          <li
-            key={bookmark.id}
-            className={`p-3 rounded-lg cursor-pointer transition-colors ${
-              index === selectedIndex
-                ? 'bg-blue-50 border-blue-200 border'
-                : 'hover:bg-gray-50 border border-transparent'
-            }`}
-            onClick={() => {
-              // Update lastAccessed timestamp
-              updateLastAccessed(bookmark.id);
-              // Open URL in new tab
-              window.open(bookmark.url, '_blank');
-              // Close modal
-              onClose();
-            }}
-          >
-            <div className="font-medium text-gray-900">{bookmark.title}</div>
-            <div className="text-sm text-gray-500 truncate">{bookmark.url}</div>
-            {bookmark.tags.length > 0 && (
-              <div className="flex gap-1 mt-2">
-                {bookmark.tags.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2 py-0.5 text-xs bg-gray-100 text-gray-600 rounded"
-                  >
-                    {tag}
-                  </span>
-                ))}
+      <ul className="space-y-1">
+        <AnimatePresence mode="popLayout">
+          {searchResults.map((bookmark, index) => (
+            <motion.li
+              key={bookmark.id}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -10 }}
+              transition={{ duration: 0.15, delay: index * 0.02 }}
+              layout
+              className={`group relative rounded-lg cursor-pointer transition-all duration-200 ${
+                index === selectedIndex
+                  ? 'bg-indigo-500/10 border-indigo-500/50 border'
+                  : 'hover:bg-zinc-800/50 border border-transparent'
+              }`}
+              onClick={() => {
+                // Update lastAccessed timestamp
+                updateLastAccessed(bookmark.id);
+                // Open URL in new tab
+                window.open(bookmark.url, '_blank');
+                // Close modal
+                onClose();
+              }}
+            >
+              <div className="p-3">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-medium text-zinc-100 group-hover:text-indigo-400 transition-colors">
+                      {bookmark.title}
+                    </div>
+                    <div className="text-sm text-zinc-500 truncate mt-1 flex items-center gap-1">
+                      <ExternalLink className="h-3 w-3 flex-shrink-0" />
+                      {bookmark.url}
+                    </div>
+                  </div>
+                  {index === selectedIndex && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="text-indigo-400"
+                    >
+                      <Bookmark className="h-5 w-5" />
+                    </motion.div>
+                  )}
+                </div>
+                {bookmark.tags.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5 mt-2">
+                    {bookmark.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 text-xs bg-zinc-800 text-zinc-400 rounded border border-zinc-700 group-hover:border-zinc-600 transition-colors"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </li>
-        ))}
+            </motion.li>
+          ))}
+        </AnimatePresence>
       </ul>
     </div>
   );

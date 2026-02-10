@@ -4,6 +4,22 @@ import userEvent from '@testing-library/user-event';
 import { SearchModal } from './SearchModal';
 import { useBookmarkStore } from '../../store/useBookmarkStore';
 
+// Mock framer-motion to avoid animation issues in tests
+vi.mock('framer-motion', () => ({
+  motion: {
+    div: ({ children, ...props }: any) => <div {...props}>{children}</div>,
+    li: ({ children, ...props }: any) => <li {...props}>{children}</li>,
+  },
+  AnimatePresence: ({ children }: any) => <>{children}</>,
+}));
+
+// Mock lucide-react icons
+vi.mock('lucide-react', () => ({
+  Search: () => <span data-testid="search-icon">Search</span>,
+  Bookmark: () => <span data-testid="bookmark-icon">Bookmark</span>,
+  ExternalLink: () => <span data-testid="external-link-icon">ExternalLink</span>,
+}));
+
 describe('SearchModal Integration Tests', () => {
   beforeEach(() => {
     // Reset store before each test
@@ -13,7 +29,6 @@ describe('SearchModal Integration Tests', () => {
   describe('Debounce Functionality', () => {
     it('should not trigger search immediately after typing', async () => {
       const user = userEvent.setup({ delay: null });
-      const onSearchResultsChange = vi.fn();
 
       // Add some bookmarks
       const store = useBookmarkStore.getState();
